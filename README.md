@@ -6,9 +6,7 @@ An independent open-source derivative of [FlClash](https://github.com/chen08209/
 
 ## Download
 
-**Android ARM64 Debug APK:** [FlClash-CATONE-v0.9.6-android-arm64-debug.apk](https://github.com/yy20131420/FlClash-CATONE-Android/releases/download/android-v0.9.6/FlClash-CATONE-v0.9.6-android-arm64-debug.apk)
-
-All release assets (source archive, test report, build logs, checksums) are on the [android-v0.9.6 release page](https://github.com/yy20131420/FlClash-CATONE-Android/releases/tag/android-v0.9.6).
+All release assets (the APK, source archive, test report, build logs, and checksums) are on the [android-v0.9.6 release page](https://github.com/yy20131420/FlClash-CATONE-Android/releases/tag/android-v0.9.6).
 
 ## What this adds
 
