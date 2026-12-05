@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "status": "implementation-vectors; protocol draft remains subject to review",
+  "vectors": {
+    "ping_frame": "0000000a04000001020304050607",
+    "auth_request": "0001096465766963652d303120000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1fa0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+    "auth_ok": "0102030405060708090a0b0c0d0e0f100007000000070080001003e8001e000a",
+    "address_ipv4": "01c000020101bb",
+    "address_ipv6": "0220010db80000000000000000000000010035",
+    "address_domain": "030b6578616d706c652e636f6d0050",
+    "udp_assoc_open": "0102030401cb00710714e9",
+    "udp_datagram": "3001020304646e73",
+    "error_payload_udp": "02010203040009",
+    "tcp_open_ok_payload": "0000002a",
+    "tcp_open_err_payload": "0007",
+    "udp_assoc_ok_payload": "0102030403e8",
+    "udp_assoc_close_payload": "010203040002",
+    "bad_flags_frame": "000000020401",
+    "unknown_type_frame": "00000002ff00",
+    "bad_ping_payload_frame": "000000050400010203",
+    "length_below_header": "00000001",
+    "max_length_frame_prefix": "00010000",
+    "max_length_semantics": "LEN=65536 includes TYPE+FLAGS; the complete body is required"
+  }
+}

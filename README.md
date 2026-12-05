@@ -1,144 +1,115 @@
-<div align="center">
+# FlClash CATONE Android
 
-<img src="assets/images/icon.png" alt="FlClash" width="88">
+FlClash CATONE is an independent open-source derivative of FlClash, based on the upstream FlClash v0.9.5 source baseline. The current downstream client version is **v0.9.6**. This repository contains the Flutter and Android client source code, including the CATONE integration added by this project for Android.
 
-# FlClash
+**This is not an official FlClash release. It is not endorsed by the original FlClash authors or maintainers.**
 
-A multi-platform proxy client based on ClashMeta. Simple to use, open source and ad-free.
+- Upstream project: FlClash by chen08209 — https://github.com/chen08209/FlClash
+- Upstream baseline for this release: FlClash v0.9.5, commit `deba70d80d2af509171f9c6465de9d14719f0399`
+- Application display name: `FlClash CATONE`
+- Android package: `com.follow.clash.dev`
+- Downstream version: `0.9.6` (build `2026120504`)
 
-**English** · [简体中文](README_zh_CN.md)
+## CATONE Integration
 
-[![Release](https://img.shields.io/github/v/release/chen08209/FlClash?style=flat-square&label=release)](https://github.com/chen08209/FlClash/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/chen08209/FlClash/total?style=flat-square&logo=github)](https://github.com/chen08209/FlClash/releases)
-[![License](https://img.shields.io/github/license/chen08209/FlClash?style=flat-square)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-channel-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/FlClash)
+CATONE-specific Android integration was added by this project:
 
-[Website](https://chen08209.github.io/FlClash) · [Download](#download) · [Changelog](CHANGELOG.md) · [Build from source](#build-from-source)
+- A CATONE proxy type in the client core, with credentials stored in the Android Keystore (AES-GCM) vault, plus support for subscription-supplied credentials registered at dial time when no vault credential exists.
+- GoMobile integration of the CATONE Go client (`core/mobile/catone.go`).
+- Android `VpnService` integration, including `VpnService.protect(fd)` and the TUN file-descriptor bridge.
+- Keystore-based CATONE configuration storage (`CatoneConfigStore.kt`).
+- The CATONE Go module in-tree (`client/`, `protocol/`, `server/`) used to build the Android client.
 
-</div>
+Ordinary FlClash profiles continue to be handled by Mihomo. **Mihomo was not modified in this development cycle**; the `core/Clash.Meta` submodule remains pinned to the upstream commit recorded below.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="snapshots/preview-dark.png">
-    <img alt="FlClash dashboard on a MacBook and a phone" src="snapshots/preview.png" width="92%">
-  </picture>
-</p>
+The protocol itself is specified and released separately — see [Relationship to CATONE Protocol](#relationship-to-catone-protocol).
 
-## Features
+## Relationship to Upstream
 
-- **One app for Android, Windows, macOS and Linux**, with x64 and ARM64 builds on the desktop.
-- **mihomo (Clash.Meta) core** with rule routing, proxy groups, latency tests, system proxy and TUN mode.
-- **Profiles** from a subscription link or a file, with a built-in editor, override scripts, and custom rules,
-  proxies and proxy groups.
-- **Live views** of connections, requests, DNS queries and logs.
-- **Material You design with Apple-style interaction**: dynamic color, light and dark themes, continuous corners,
-  sheets that snap between heights, and layouts that adapt from phones to desktops.
-- **Backup and restore** through WebDAV or a local file.
-- **Platform touches**: a Quick Settings tile, per-app proxy and Android TV support on Android; a tray menu and
-  global hotkeys on the desktop.
-- **Open source and ad-free**, licensed under GPL-3.0.
+> This project is an independent open-source derivative of FlClash, based on the FlClash v0.9.5 source baseline. It is maintained and released independently and is not an official FlClash distribution. FlClash source code, trademarks, copyright notices, and licenses remain subject to their respective rights and terms. Nothing in this repository implies sponsorship, endorsement, or affiliation with the original FlClash authors or maintainers.
 
-## Download
+## Downstream Development Principles
 
-Get the latest build from [GitHub Releases](https://github.com/chen08209/FlClash/releases/latest), or open the
-[website](https://chen08209.github.io/FlClash#download), which picks the right file for your device.
+> This downstream development preserves upstream attribution and licensing, discloses material modifications, keeps CATONE-specific changes identifiable, avoids implying official affiliation, maintains third-party notices, and documents the upstream baseline used for each release.
 
-| Platform | Packages | Notes |
-| --- | --- | --- |
-| Android | APK for `arm64` (arm64-v8a), `armv7` (armeabi-v7a) and `amd64` (x86_64) | Most phones use `arm64`. Also on the F-Droid repository below. |
-| Windows 10 and later | Installer (`.exe`) or portable `.zip`, for x64 and ARM64 | Pick ARM64 on Snapdragon and other ARM laptops. |
-| macOS 12 and later | DMG for Apple Silicon and Intel | Also on Homebrew. |
-| Linux | `.deb`, `.rpm` and AppImage, for x64 and ARM64 | See the tray note below. |
+1. Preserve FlClash attribution, copyright notices, and GPL-3.0 licensing information.
+2. Clearly disclose downstream modifications, including application branding and display-name changes, About-page changes, Android CATONE integration, GoMobile integration, Android `VpnService` and TUN bridge integration, Keystore-based configuration storage, and other CATONE-specific changes.
+3. Do not present this derivative project as an official FlClash release.
+4. Do not imply that FlClash authors or maintainers endorse, support, or are responsible for CATONE features or releases.
+5. Preserve all original license obligations and third-party license requirements.
+6. Keep CATONE-specific changes identifiable in the source tree, documentation, or commit history.
+7. Record the exact upstream FlClash version and commit baseline used for each release.
+8. Do not claim ownership of unmodified upstream components. Mihomo continues to be identified as an upstream component and retains its original licensing and attribution.
 
-<p>
-  <a href="https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
-  <a href="https://github.com/chen08209/FlClash/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
-</p>
+## Documented Downstream Modifications (v0.9.6)
 
-**Homebrew**
+- Application branding and display name changed to `FlClash CATONE` across Android, Flutter, tray/launcher, and desktop resources (the internal `appName` remains `FlClash` for storage and configuration compatibility). Only the Android build was produced and verified this cycle.
+- About page updated to present the upstream author and project attribution, the GPL-3.0 notice, the CATONE version/build, and the Android integration and acceptance status.
+- Android CATONE integration added: CATONE proxy type and credential vault in the core, GoMobile binding, `VpnService` and TUN bridge wiring, Keystore-based configuration storage.
+- CATONE Go module (client, wire protocol, server prototype) integrated in-tree for the Android build.
+- Bilingual legal notice, disclaimer, and privacy policy documents added under `docs/legal/`.
+- CATONE documentation added (`CATONE-README.md`, `CATONE-SOURCE-PACKAGE.md`, `CATONE-TEST-REPORT.md`, `CATONE-ABOUT-CHANGELOG.md`).
 
-```bash
-brew tap chen08209/tap
-brew install --cask flclash
+The full upstream history is preserved in this repository: the `v0.9.5` tag marks the upstream baseline, the `catone-v0.9.5` branch carries the earlier CATONE work, and the v0.9.6 changes land as an identifiable downstream commit on top.
+
+### Upstream baseline recorded for this release
+
+| Component | Baseline |
+|---|---|
+| FlClash | v0.9.5, commit `deba70d80d2af509171f9c6465de9d14719f0399` |
+| Mihomo (`core/Clash.Meta` submodule) | commit `fea29264f541cba170bb8b7dda84697aa1dbcc3b`, unmodified |
+| prism_ui (`plugins/prism_ui` submodule) | commit `cae9a43572bddb9b20b9350ef7fde3f434a758c7` |
+
+## Relationship to CATONE Protocol
+
+> The FlClash CATONE Android client and CATONE Protocol are separate open-source projects. The Android client integrates CATONE functionality for Android, while CATONE Protocol provides the independent protocol specification and Go client/server prototypes. They are developed, packaged, versioned, and released separately.
+
+- This client repository does not replace the protocol repository.
+- The protocol can be tested and deployed independently of this client.
+- A release of one project does not automatically constitute a release of the other.
+
+Protocol repository: https://github.com/yy20131420/CATONE-Protocol
+
+## Build Instructions
+
+This is a Flutter project. Clone with submodules:
+
+```sh
+git clone --recurse-submodules https://github.com/yy20131420/FlClash-CATONE-Android.git
 ```
 
-**macOS first launch**
+See `docs/building.md` for the full build guide, toolchain versions, and code-generation steps. The Android ARM64 debug build used for the current release was produced with:
 
-The app is not notarized, so macOS refuses to open it the first time. After dragging it to Applications, run
-`xattr -dr com.apple.quarantine /Applications/FlClash*.app`, or choose Open Anyway under System Settings > Privacy &
-Security. Later updates install from inside the app.
-
-**Linux tray icon**
-
-The tray icon is a StatusNotifierItem. KDE Plasma, XFCE and most panels show it as is; GNOME needs the
-AppIndicator and KStatusNotifierItem Support extension.
-
-**Unattended desktop**
-
-FlClash starts the core only after the disclaimer is accepted. Where nobody can click it, such as a container, set
-`FLCLASH_ACCEPT_DISCLAIMER=1` in the app's environment to accept it on first launch.
-
-## Usage
-
-**Import a profile from a link.** Opening a link in this form imports the subscription into FlClash. The `clashmeta://`
-and `flclash://` schemes work the same way.
-
-```text
-clash://install-config?url=<URL-encoded subscription link>
+```sh
+flutter build apk --debug --target-platform android-arm64 --no-pub
 ```
 
-**Automate on Android.** Tasker, MacroDroid and similar apps can start, stop or toggle the proxy by starting an
-activity with one of these actions:
+## Test Instructions and Status
 
-```text
-com.follow.clash.action.START
-com.follow.clash.action.STOP
-com.follow.clash.action.TOGGLE
-```
+- Go module: `go test ./...`, `go test -race ./... -count=1`, `go vet ./...`, `go mod verify` — passed.
+- Flutter static analysis: `flutter analyze --no-pub` — no issues found.
+- About/display-name widget tests (24 tests) — passed.
+- Full Flutter test suite: the run was stopped before completion at the publisher's request; no final summary exists, so the full suite is **not** recorded as passed.
+- APK: build succeeded; package name, display name, and version verified with `aapt dump badging`; `apksigner verify` reports the V2 signature valid.
 
-From a computer, the same works over adb:
+See `CATONE-TEST-REPORT.md` for the complete test report.
 
-```bash
-adb shell am start -a com.follow.clash.action.TOGGLE
-```
+## Known Limitations
 
-## Build from source
+- **The APK is an Android ARM64 Debug build. It is not production-signed.**
+- **Real-device, emulator, VPN/TUN, and real-server acceptance testing has not been completed.** A successful build does not demonstrate that VPN traffic flows on a device.
+- CATONE import and tunneling are currently Android-only; desktop display-name resources were updated but no desktop packages were built or verified this cycle.
+- The CATONE protocol is `0.1-draft`: not frozen and not independently security-audited.
+- The TUN path routes IPv4 traffic; IPv6 traffic may bypass the tunnel.
 
-You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50 (release builds use 3.50.1),
-[Go](https://go.dev/dl/) 1.27 and [Rust](https://rustup.rs/) installed through rustup. Each platform builds on its own
-host, except Android, which builds anywhere.
+## Security
 
-```bash
-git clone --recursive https://github.com/chen08209/FlClash.git
-cd FlClash
-flutter pub get
-dart run tool/package.dart android   # or windows, macos, linux
-```
-
-Packages land in `dist/`. The Go core and the Rust libraries are compiled as part of the Flutter build.
-
-| Platform | Also needed |
-| --- | --- |
-| Android | Android SDK with the NDK. Add `--arch arm64` to build a single ABI. |
-| Windows | GCC (MinGW-w64) for the core and [Inno Setup](https://jrsoftware.org/isinfo.php) 6 for the installer. |
-| macOS | Xcode and Node.js. The script installs `appdmg` through npm. |
-| Linux | Debian or Ubuntu. The script installs the build packages with apt and downloads `appimagetool`. |
-
-Run `dart run tool/package.dart --help` for the remaining options, such as `--targets` to build only some package formats or `--dry-run` to list the files a run would write.
-
-## Support
-
-Starring the repository is the easiest way to support the project. Questions and announcements go to the
-[Telegram channel](https://t.me/FlClash); bugs and feature requests go to
-[GitHub Issues](https://github.com/chen08209/FlClash/issues).
-
-<a href="https://star-history.com/#chen08209/FlClash&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=chen08209/FlClash&type=Date&theme=dark">
-    <img alt="Star history" src="https://api.star-history.com/svg?repos=chen08209/FlClash&type=Date" width="640">
-  </picture>
-</a>
+Please report vulnerabilities through GitHub's private vulnerability reporting for this repository. Do not post exploitable details, real credentials, private keys, or subscription URLs in public issues or pull requests. See `SECURITY.md`.
 
 ## License
 
-FlClash is released under the [GPL-3.0 license](LICENSE).
+This project is distributed under the GNU General Public License v3.0; see `LICENSE` and `LICENSE-STATUS.md`. Upstream and third-party components remain under their own licenses; see `THIRD_PARTY_NOTICES.md` and `NOTICE.catone`.
+
+## Changelog
+
+See `CHANGELOG.md`, `CATONE-ABOUT-CHANGELOG.md`, and the GitHub Releases page. The current client release is `android-v0.9.6`.

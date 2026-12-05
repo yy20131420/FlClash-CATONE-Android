@@ -149,6 +149,14 @@ class Service {
         '';
   }
 
+  Future<bool> importCatoneProfile(String link) async {
+    return await methodChannel.invokeMethod<bool>(
+          'importCatoneProfile',
+          link,
+        ) ??
+        false;
+  }
+
   Future<bool> shutdown() async {
     return await methodChannel.invokeMethod<bool>('shutdown') ?? true;
   }

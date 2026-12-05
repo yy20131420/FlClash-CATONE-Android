@@ -12,6 +12,8 @@ import com.follow.clash.common.AccessControlMode
 import com.follow.clash.common.GlobalState
 import com.follow.clash.common.R as CommonR
 import com.follow.clash.core.Core
+import com.follow.clash.core.CatoneTunnel
+import android.os.ParcelFileDescriptor
 import com.follow.clash.service.models.CIDR
 import com.follow.clash.service.models.VpnOptions
 import com.follow.clash.service.models.getIpv4RouteAddress
@@ -29,6 +31,8 @@ class VpnService : SystemVpnService(), ManagedService {
     private val binder = LocalBinder()
     private val tunLock = Any()
     private var tunRunning = false
+    private var catoneTunnel: CatoneTunnel? = null
+    private var catoneTunFd: Int? = null
 
     override fun onDestroy() {
         try {
@@ -123,6 +127,15 @@ class VpnService : SystemVpnService(), ManagedService {
     }
 
     private fun handleStart(options: VpnOptions) {
+        val catoneConfig = CatoneConfigStore.load(this)
+        if (catoneConfig != null) {
+            try {
+                handleCatoneStart(options, catoneConfig)
+            } finally {
+                catoneConfig.close()
+            }
+            return
+        }
         val fd = with(Builder()) {
             addAddressAndRoutes(options)
             addDnsServers(options)
@@ -174,6 +187,65 @@ class VpnService : SystemVpnService(), ManagedService {
                 throw error
             }
         }
+    }
+
+    private fun handleCatoneStart(options: VpnOptions, config: CatoneConfig) {
+        check(options.enable) { "CATONE requires Android VPN mode" }
+        val tunnel = Core.dialCatoneTunnel(
+            serverIp = config.serverIp,
+            port = config.port,
+            serverName = config.serverName,
+            userId = config.userId,
+            token = config.token,
+            protect = this::protect,
+        )
+        var fd: Int? = null
+        try {
+            val tunFd = with(Builder()) {
+                addAddressAndRoutes(options)
+                addCatoneDnsServers(options)
+                setMtu(CATONE_TUN_MTU)
+                configureAccessControl(options)
+                setSession(getString(CommonR.string.app_name))
+                setBlocking(false)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    setMetered(false)
+                }
+                if (options.allowBypass) {
+                    allowBypass()
+                }
+                establish()?.detachFd()
+                    ?: error("VPN establishment was rejected by the system")
+            }
+            fd = tunFd
+            synchronized(tunLock) {
+                check(!tunRunning) { "Another TUN backend is already running" }
+                tunnel.startTun(tunFd, CATONE_TUN_MTU)
+                catoneTunnel = tunnel
+                catoneTunFd = tunFd
+                tunRunning = true
+            }
+        } catch (error: Exception) {
+            runCatching { tunnel.close() }
+            fd?.let(::closeDetachedTun)
+            throw error
+        }
+    }
+
+    private fun Builder.addCatoneDnsServers(options: VpnOptions) {
+        // CATONE forwards IP/UDP flows, not Android's synthetic Mihomo DNS address.
+        // DNS is routed through the TUN to Cloudflare's public resolver.
+        addDnsServer(CATONE_DNS4)
+        addRoute(CATONE_DNS4, 32)
+        if (options.ipv6) {
+            addDnsServer(CATONE_DNS6)
+            addRoute(CATONE_DNS6, 128)
+        }
+    }
+
+    private fun closeDetachedTun(fd: Int) {
+        runCatching { ParcelFileDescriptor.adoptFd(fd).close() }
+            .onFailure { error -> GlobalState.log("Unable to close CATONE TUN descriptor: $error") }
     }
 
     private fun Builder.addAddressAndRoutes(options: VpnOptions) {
@@ -286,6 +358,20 @@ class VpnService : SystemVpnService(), ManagedService {
     }
 
     private fun stopTunLocked() {
+        val catone = catoneTunnel
+        if (catone != null) {
+            catoneTunnel = null
+            try {
+                catone.close()
+            } catch (error: Exception) {
+                GlobalState.log("Unable to close CATONE tunnel: $error")
+            } finally {
+                catoneTunFd?.let(::closeDetachedTun)
+                catoneTunFd = null
+                tunRunning = false
+            }
+            return
+        }
         if (tunRunning) {
             Core.stopTun()
             tunRunning = false
@@ -301,6 +387,9 @@ class VpnService : SystemVpnService(), ManagedService {
         private const val DNS6 = "fdfe:dcba:9876::2"
         private const val NET_ANY = "0.0.0.0"
         private const val NET_ANY6 = "::"
+        private const val CATONE_TUN_MTU = 1500
+        private const val CATONE_DNS4 = "1.1.1.1"
+        private const val CATONE_DNS6 = "2606:4700:4700::1111"
         private const val LOCAL_HOST = "127.0.0.1"
     }
 }

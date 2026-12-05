@@ -254,8 +254,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(AboutView), findsOneWidget);
-    expect(find.text('CATONE'), findsOneWidget);
-    expect(find.text('Telegram'), findsOneWidget);
+    expect(find.text('FlClash CATONE'), findsOneWidget);
     final hero = find.byWidgetPredicate(
       (widget) => widget.runtimeType.toString() == '_AboutHero',
     );
@@ -267,49 +266,79 @@ void main() {
 
     final scrollables = find.byType(Scrollable);
     if (scrollables.evaluate().isNotEmpty) {
-      for (var index = 0; index < 4; index++) {
-        await tester.drag(scrollables.first, const Offset(0, -400));
-        await tester.pump();
-      }
+      await tester.scrollUntilVisible(
+        find.text('Telegram'),
+        400,
+        scrollable: scrollables.first,
+      );
     }
+    expect(find.text('Telegram'), findsOneWidget);
     expect(tester.takeException(), null);
   });
 
-  testWidgets('CATONE credits state protocol and upstream relationship', (
-    tester,
-  ) async {
-    final container = _containerFor(tester);
+  testWidgets(
+    'CATONE credits state Android integration and upstream relationship',
+    (tester) async {
+      final container = _containerFor(tester);
 
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const TestApp(child: AboutView()),
-      ),
-    );
-    await tester.pump();
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const TestApp(child: AboutView()),
+        ),
+      );
+      await tester.pump();
 
-    final credits = find.text('Version, protocol and open-source credits');
-    await tester.scrollUntilVisible(
-      credits,
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(credits);
-    await tester.pumpAndSettle();
+      final credits = find.text('Version, protocol and open-source credits');
+      await tester.scrollUntilVisible(
+        credits,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(credits);
+      await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining('CATONE Protocol: not implemented'),
-      findsOneWidget,
-    );
-    expect(
-      find.textContaining('is not an official FlClash version'),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), null);
+      expect(
+        find.textContaining(
+          'CATONE Protocol: independent Go client/server; version 0.1-draft, not frozen or independently audited.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          'Ordinary FlClash profiles still use Mihomo; CATONE import and tunneling are Android-only.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          'no real-server or device connectivity has been validated.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('is not an official FlClash version'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('CATONE version: 0.0.0'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'Original author: chen08209; upstream project: FlClash.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Text && widget.data == 'GPL-3.0',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), null);
 
-    await tester.tap(find.text(currentAppLocalizations.confirm));
-    await tester.pumpAndSettle();
-  });
+      await tester.tap(find.text(currentAppLocalizations.confirm));
+      await tester.pumpAndSettle();
+    },
+  );
 
   testWidgets('about view sets updates between the hero and more', (
     tester,

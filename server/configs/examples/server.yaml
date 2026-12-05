@@ -1,0 +1,32 @@
+# Example only. Copy outside the repository, replace certificates and token hash,
+# then chmod 600 the resulting file before starting catoned.
+listen_addr: "127.0.0.1:8443"
+
+tls:
+  cert_file: "server.crt"
+  key_file: "server.key"
+
+users:
+  - id: "replace-with-user-id"
+    # SHA-256 of the exact 32-byte random token, lowercase hex. Never put the raw
+    # token in this file. This nonzero value is only a placeholder and will not
+    # authenticate any real client.
+    token_sha256: "1111111111111111111111111111111111111111111111111111111111111111"
+
+limits:
+  max_connections: 128
+  max_streams: 32
+  max_udp_associations: 8
+  max_udp_payload: 1000
+  handshake_timeout: "5s"
+  idle_timeout: "30s"
+  connect_timeout: "10s"
+  udp_association_idle_timeout: "60s"
+
+# For public listeners, this must be set to a deliberate destination allowlist.
+# Every DNS answer must pass the allowlist and safety checks before dialing.
+allowed_target_cidrs: []
+
+# Explicit exceptions to the default block on loopback/private/link-local/special
+# destinations. Leave empty unless a controlled test requires these targets.
+allow_private_cidrs: []

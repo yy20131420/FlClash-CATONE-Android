@@ -1,0 +1,163 @@
+{
+  "protocol": "CATONE",
+  "major": 1,
+  "alpn": "catone/1",
+  "transport": "QUIC v1 over UDP",
+  "tls": "TLS 1.3",
+  "zero_rtt": false,
+  "datagrams_required": true,
+  "frame": {
+    "length_prefix_bytes": 4,
+    "length_prefix_endianness": "big",
+    "length_counts": "TYPE + FLAGS + PAYLOAD; excludes the length prefix",
+    "max_length": 65536,
+    "flags_v1": 0,
+    "known_types_only": true,
+    "unknown_type_action": "protocol_error",
+    "reserved_flags_action": "protocol_error"
+  },
+  "address": {
+    "port_bytes": 2,
+    "port_endianness": "big",
+    "types": {
+      "1": "IPv4 (4 bytes)",
+      "2": "IPv6 (16 bytes)",
+      "3": "domain: one-byte length (1..253) then IDNA A-label ASCII"
+    },
+    "port_zero_allowed": false
+  },
+  "capabilities": {
+    "tcp": 1,
+    "udp_datagram": 2,
+    "ipv6": 4,
+    "known_mask": 7,
+    "required_mask": 3,
+    "reserved_bits_action": "protocol_error"
+  },
+  "frames": [
+    {
+      "type": 1,
+      "name": "AUTH",
+      "direction": "client_to_server",
+      "payload": "auth_version:u16=1, user_id_len:u8, user_id:1..64 bytes, token_len:u8=32, token:32 bytes, client_nonce:16 bytes"
+    },
+    {
+      "type": 2,
+      "name": "AUTH_OK",
+      "direction": "server_to_client",
+      "payload": "session_id:16, protocol_minor:u16, capabilities:u32, max_streams:u16, max_udp_associations:u16, max_udp_payload:u16, idle_timeout_seconds:u16, heartbeat_seconds:u16"
+    },
+    {
+      "type": 3,
+      "name": "AUTH_ERR",
+      "direction": "server_to_client",
+      "payload": "error_code:u16; use generic authentication failure externally"
+    },
+    {
+      "type": 4,
+      "name": "PING",
+      "direction": "both",
+      "payload": "nonce:8"
+    },
+    {
+      "type": 5,
+      "name": "PONG",
+      "direction": "both",
+      "payload": "nonce:8"
+    },
+    {
+      "type": 6,
+      "name": "UDP_ASSOC_OPEN",
+      "direction": "client_to_server",
+      "payload": "association_id:u32, Address"
+    },
+    {
+      "type": 7,
+      "name": "UDP_ASSOC_OK",
+      "direction": "server_to_client",
+      "payload": "association_id:u32, max_udp_payload:u16"
+    },
+    {
+      "type": 8,
+      "name": "UDP_ASSOC_CLOSE",
+      "direction": "both",
+      "payload": "association_id:u32, reason:u16"
+    },
+    {
+      "type": 9,
+      "name": "ERROR",
+      "direction": "both",
+      "payload": "scope:u8, association_id:u32, error_code:u16"
+    },
+    {
+      "type": 10,
+      "name": "GOAWAY",
+      "direction": "server_to_client",
+      "payload": "reason:u16"
+    },
+    {
+      "type": 32,
+      "name": "TCP_OPEN",
+      "direction": "client_to_server",
+      "payload": "Address"
+    },
+    {
+      "type": 33,
+      "name": "TCP_OPEN_OK",
+      "direction": "server_to_client",
+      "payload": "connect_time_ms:u32"
+    },
+    {
+      "type": 34,
+      "name": "TCP_OPEN_ERR",
+      "direction": "server_to_client",
+      "payload": "error_code:u16"
+    }
+  ],
+  "udp_datagram": {
+    "kind": 48,
+    "payload": "kind:u8, association_id:u32, udp_payload:bytes",
+    "target": "fixed by UDP_ASSOC_OPEN for the lifetime of the association",
+    "envelope_bytes": 5,
+    "max_udp_payload_excludes_envelope": true,
+    "oversize_action": "do_not_send"
+  },
+  "errors": {
+    "1": "AUTH_FAILED",
+    "2": "VERSION_UNSUPPORTED",
+    "3": "MALFORMED_FRAME",
+    "4": "UNSUPPORTED_CAPABILITY",
+    "5": "POLICY_DENIED",
+    "6": "CONNECT_TIMEOUT",
+    "7": "CONNECT_FAILED",
+    "8": "RESOURCE_LIMIT",
+    "9": "UDP_TOO_LARGE",
+    "10": "SERVER_SHUTDOWN",
+    "11": "INTERNAL_ERROR"
+  },
+  "error_scope": {
+    "0": "session",
+    "1": "stream",
+    "2": "udp_association",
+    "note": "field values were not assigned in the draft; this is the implementation's proposed clarification and needs protocol review",
+    "association_id_rule": "zero for session/stream; nonzero for udp_association"
+  },
+  "status": "implementation baseline derived from CATONE-Protocol-v1-draft.md; draft remains reviewable and is not an audited/frozen standard",
+  "test_vector_contract": {
+    "invalid_frames": [
+      "bad_flags_frame",
+      "unknown_type_frame",
+      "bad_ping_payload_frame",
+      "length_below_header"
+    ],
+    "payloads": [
+      "error_payload_udp",
+      "tcp_open_ok_payload",
+      "tcp_open_err_payload",
+      "udp_assoc_ok_payload",
+      "udp_assoc_close_payload"
+    ],
+    "length_boundary": "max_length_frame_prefix is the 4-byte prefix for LEN=65536; body must be accepted only when available and within configured max",
+    "payload_validation": "ReadValidatedFrame and Android transport frame readers validate the payload shape for the known frame type; direction and session-state validation remain in handlers"
+  }
+}

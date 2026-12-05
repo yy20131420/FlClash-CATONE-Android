@@ -1,31 +1,32 @@
-# CATONE v0.9.5 About 页构建与测试报告
+# FlClash CATONE v0.9.6 测试与构建报告
 
-## 结果摘要
+## 结论
 
-本次按补充要求仅更新「关于」页项目资料和 Android 构建号，未重做其他页面。CATONE Protocol 尚未实现或集成，不应视为可用功能。
+CATONE Protocol Go 测试、race、vet 和模块校验通过；Flutter 静态分析无问题，About/客户端显示名专项测试 24 项通过；ARM64 Debug APK 构建、版本/显示名元数据和 V2 签名核验通过。
 
-- 官方基线：FlClash v0.9.5，提交 `deba70d80d2af509171f9c6465de9d14719f0399`。
-- Mihomo 子模块锁定提交 `fea29264f541cba170bb8b7dda84697aa1dbcc3b`，版本 1.10.0；本次未修改 Mihomo 源码。
-- `flutter pub get` 成功；`flutter analyze --no-pub` 无问题；About 定向 widget 测试 24 项通过。
-- 完整 Flutter 测试：5,469 项通过、9 项跳过、1 项失败。
+按用户要求优先交付，Flutter 全量测试在运行中被手动停止，没有取得完整最终摘要；**不将全量测试记为通过**。没有 Android 真机/模拟器或真实 CATONE 服务端连接验收，因此也没有 VPN/TUN 运行、实际流量或远端连通验证。
 
-## 全量测试失败项
+## 测试记录
 
-唯一失败的是未修改的 `test/plugins/code_forge/caret_scroll_test.dart` 第 139 行用例“a long line far below the first screen widens the content once scrolled to”。断言期望滚动范围至少为 `1257.6`，实际为 `0.0`。展开式全量测试和单独重跑均复现；该文件不在本次变更列表中，失败也不涉及 About 页面。
+| 范围 | 本轮结果 |
+|---|---|
+| Go 模块完整性 | `go mod verify`：`all modules verified`。 |
+| Go 测试 | `go test ./...`：通过。 |
+| Go race 测试 | `go test -race ./... -count=1`：通过。 |
+| Go 静态检查 | `go vet ./...`：通过，退出码 0。 |
+| Flutter 静态分析 | `flutter analyze --no-pub`：`No issues found!`。 |
+| About/客户端显示名专项 | `flutter test --no-pub test/widgets/uncovered_views_test.dart`：24 项全部通过，覆盖 CATONE/About、上游原作者/FlClash/GPL-3.0 致谢与 Android 接入说明。 |
+| Flutter 全量测试 | 本轮全量重跑在 3:17 运行时被停止；中断前日志显示 3,869 项通过、8 项跳过，随后有测试进程清理错误；未得到有效最终汇总，因此**全量结果未完成/未知**。部分日志见 `FlClash-CATONE-v0.9.6-Flutter全量测试日志-20261205.log`。 |
+| Android Gradle 单元测试 | 本轮未重跑 Gradle Core/Service 单元测试。此次 APK 构建成功只验证本构建所需的编译/打包链路，不替代这些单测。 |
 
-`test/widgets/connections_view_test.dart` 的“a failed close still refreshes the list and raises nothing”用例会输出模拟关闭异常 `closed already`，但测试汇总并未将它列为失败项。全量测试唯一失败项是上述 CodeForge caret-scroll 用例。
+## 独立 APK
 
-## APK 验证
+APK 单独交付，**不包含在源码/文档总 ZIP 中**：`FlClash-CATONE-v0.9.6-安卓ARM64调试版-20261205-04.apk`，约 126 MiB。包名 `com.follow.clash.dev`，显示名 `FlClash CATONE`，版本 `0.9.6`，构建号 `2026120504`。`flutter build apk --debug --target-platform android-arm64 --no-pub` 构建成功；`aapt dump badging` 核验包名、显示名和版本；`apksigner verify --verbose` 显示 **V2 签名通过**。APK SHA-256：`705971cd69dea8e35c6028333f97b42d80bab77190c8e2dfa756284aa9c52dc4`，旁附 `.sha256` 校验文件。
 
-- 文件：`dist/CATONE-v0.9.5-arm64-debug-20261205.apk`
-- 构建命令：`flutter build apk --debug --target-platform android-arm64`
-- 应用 ID：`com.follow.clash.dev`
-- 版本名：`0.9.5`；构建号：`2026120501`
-- 签名：Android Debug 测试证书，`apksigner verify` 校验通过；不是 CATONE 正式发布签名。
-- SHA-256：`174f68ff80f56e6f3cee94153d8152c85fef0d2430fd77f4b8758f69f4a15f88`
+APK 构建目标为 ARM64，内含 CATONE GoMobile 核心 `libclash.so` 为 ARM aarch64；APK 还带有部分 Flutter/插件依赖的其他 ABI 原生库。这是 Debug 签名测试包，不是生产签名版本。未安装到设备。
 
-当前环境的 `adb devices -l` 未发现连接设备，故没有完成实体 Android 设备的安装或启动验证。该 APK 可作为 ARM64 测试构建安装；由于使用 Debug 证书和 `.dev` 包名，不代表正式发布包，也不保证覆盖由其他密钥签名的既有应用。
+## 未验收边界
 
-## 本次未完成的范围
+没有 Android 真机/模拟器或真实 CATONE 服务端配置。本轮未验证 VPN 权限弹窗、设备上的 `VpnService.protect(fd)` 运行行为、TUN 实际流量、远端 TLS/认证、DNS、IPv6、移动网络切换、异常断连、后台生命周期或撤销行为。成功构建只说明本次 APK 编译、打包和元数据/签名校验完成，不代表设备 VPN 已连通。
 
-本交付只涵盖 About 页资料、对应回归测试、构建号、源码快照和测试 APK。CATONE Protocol 客户端/服务端、双内核切换、协议安全审计、法律声明/免责声明/隐私政策及公开发布均未在本次实施；未测试或未实现的能力不作已完成声明。
+CATONE Protocol 仍为 `0.1-draft`，未冻结且未独立安全审计；未完成公网压力/弱网、安全模糊测试或生产部署验收。桌面平台显示名资源已更新，但本轮没有构建或验证桌面安装包。用户交付总 ZIP 汇总两份独立源码包、许可证和中文命名文档，不含 APK；源码/协议分包不改变 GPL-3.0 或第三方许可证义务。

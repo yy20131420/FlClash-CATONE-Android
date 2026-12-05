@@ -1,0 +1,7 @@
+CATONE FlClash CATONE derivative snapshot
+
+CATONE-authored client changes and CATONE Protocol v0.1-draft source in this distribution are provided under GNU GPL version 3.0 (GPL-3.0), as stated in the root LICENSE. The protocol-source package is a packaging convenience only; it does not create a separate license or alter the license of the combined client or any component.
+
+The client is derived from FlClash v0.9.5. Original FlClash source notices, author attribution, GPL-3.0 text, and third-party license notices are retained. FlClash and its original author are not represented as endorsing this project. Third-party components retain their own licenses, listed in THIRD_PARTY_NOTICES.md and their respective license files.
+
+CATONE Protocol is an unfinished 0.1-draft and has not been independently audited. This notice is informational and does not make any security, performance, connectivity, legal-compliance, or anonymity guarantee.

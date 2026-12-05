@@ -86,15 +86,18 @@ class ApplicationState extends ConsumerState<Application> {
   void _initLink() {
     linkManager.initAppLinksListen((url) async {
       unawaited(window?.show());
-      final message = currentAppLocalizations.createProfileFromUrlTip(url);
-      final parts = message.split(url);
+      final displayUrl = isCatoneProfileLink(url) ? 'CATONE profile' : url;
+      final message = currentAppLocalizations.createProfileFromUrlTip(
+        displayUrl,
+      );
+      final parts = message.split(displayUrl);
       final res = await dialogs.showMessage(
         title: currentAppLocalizations.addProfile,
         message: TextSpan(
           children: [
             TextSpan(text: parts.first),
             TextSpan(
-              text: url,
+              text: displayUrl,
               style: TextStyle(
                 color: context.colorScheme.primary,
                 decoration: TextDecoration.underline,
@@ -170,7 +173,7 @@ class ApplicationState extends ConsumerState<Application> {
               child: child!,
             );
           },
-          title: appName,
+          title: appDisplayName,
           locale: getLocaleForString(locale),
           supportedLocales: AppLocalizations.supportedLocales,
           themeMode: themeProps.themeMode,

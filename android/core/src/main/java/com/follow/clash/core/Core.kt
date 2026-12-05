@@ -1,6 +1,8 @@
 package com.follow.clash.core
 
 import com.follow.clash.core.mobile.Mobile
+import com.follow.clash.core.mobile.CatoneSocketProtector
+import com.follow.clash.core.mobile.CatoneTunnel as MobileCatoneTunnel
 import com.follow.clash.core.mobile.ResultHandler
 import com.follow.clash.core.mobile.TunHandler
 import java.net.InetAddress
@@ -20,6 +22,26 @@ object Core {
     ) = Mobile.updateDns(dns)
 
     fun resetNetwork() = Mobile.resetNetwork()
+
+    fun dialCatoneTunnel(
+        serverIp: String,
+        port: Int,
+        serverName: String,
+        userId: String,
+        token: ByteArray,
+        protect: (Int) -> Boolean,
+    ): CatoneTunnel = CatoneTunnel(
+        Mobile.dialCatoneTunnel(
+            serverIp,
+            port,
+            serverName,
+            userId,
+            token,
+            object : CatoneSocketProtector {
+                override fun protect(fd: Int): Boolean = protect(fd)
+            },
+        ),
+    )
 
     private fun parseInetSocketAddress(address: String): InetSocketAddress {
         val uri = URI("tcp://$address")
@@ -100,4 +122,18 @@ object Core {
     fun getTraffic(onlyStatisticsProxy: Boolean): String = Mobile.getTraffic(onlyStatisticsProxy)
 
     fun getTotalTraffic(onlyStatisticsProxy: Boolean): String = Mobile.getTotalTraffic(onlyStatisticsProxy)
+}
+
+class CatoneTunnel internal constructor(
+    private val tunnel: MobileCatoneTunnel,
+) : AutoCloseable {
+    fun startTun(fd: Int, mtu: Int) = tunnel.startTun(fd, mtu)
+
+    fun stopTun() = tunnel.stopTun()
+
+    fun isTunRunning(): Boolean = tunnel.isTunRunning()
+
+    fun lastError(): String = tunnel.lastError()
+
+    override fun close() = tunnel.close()
 }

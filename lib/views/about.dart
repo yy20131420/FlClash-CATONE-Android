@@ -6,7 +6,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:flutter/foundation.dart' show LicenseRegistry;
+import 'package:flutter/foundation.dart' show LicenseRegistry, kDebugMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -66,41 +66,53 @@ class AboutView extends ConsumerWidget {
 
   Future<void> _showOpenSourceInfo(BuildContext context) async {
     final packageInfo = globalState.packageInfo;
+    final catoneVersion = packageInfo.version;
     final clientBuild = '${packageInfo.version}+${packageInfo.buildNumber}';
+    const buildType = kDebugMode ? 'Debug' : 'Release';
     final message = _localeText(
       context,
       zh:
-          '''CATONE 版本：开发构建，尚未公开发布。
-CATONE Protocol：尚未实现，协议版本尚未定义。
+          '''客户端名称：FlClash CATONE
+CATONE 版本：$catoneVersion
+构建类型：$buildType
+CATONE Protocol：独立 Go 客户端/服务端；协议版本：0.1-draft，尚未冻结或独立审计。
+Android CATONE 路径已接入 GoMobile、Android VpnService/TUN 与 Keystore 加密配置导入。
+本机/loopback TCP+UDP E2E 已通过；尚无真实服务器或设备连接验收。
+普通 FlClash 配置继续使用 Mihomo；CATONE 配置导入与隧道目前仅支持 Android。
 客户端构建版本：$clientBuild
 Mihomo 内核版本：1.10.0；锁定源码提交：fea29264f541cba170bb8b7dda84697aa1dbcc3b。
 
-CATONE 项目主页与项目仓库：尚未发布。GitHub 用户主页：https://github.com/yy20131420
-基础项目：FlClash v0.9.5。原作者及原项目：chen08209 / FlClash。
+CATONE 项目主页与项目仓库：尚未公开发布。项目账号主页：https://github.com/yy20131420
+基础项目：FlClash v0.9.5。原作者：chen08209；原项目：FlClash。
 FlClash 原项目：https://github.com/chen08209/FlClash
 原项目 Releases：https://github.com/chen08209/FlClash/releases
-原项目许可证：GPL-3.0。第三方组件按其各自许可证授权，可在本页查看随应用注册的许可证文本。
+FlClash 原项目许可证：GPL-3.0。CATONE 自有代码在本衍生版本中同样按 GPL-3.0 提供；完整许可证和上游版权声明随包保留。第三方组件分别遵循各自许可证，可在本页查看运行时注册的文本。
 版权联系：gcdwscn@gmail.com
 
 「CATONE 是基于 FlClash 开源项目进行二次开发的独立项目，并非 FlClash 官方版本。FlClash 原项目的著作权及相关权利归原作者和相应权利人所有。本项目保留原项目的版权声明及许可证要求。」
 
-本次修改仅更新关于页项目资料与构建标识；未集成 CATONE 协议引擎，也未修改 Mihomo 内核。''',
+本构建为测试用途，未在真机或真实服务器上验收连接。Mihomo 内核源码未修改。法律声明、免责声明和隐私政策见源码包 docs/legal/。''',
       en:
-          '''CATONE version: development build; not publicly released.
-CATONE Protocol: not implemented; no protocol version has been assigned.
+          '''Client name: FlClash CATONE
+CATONE version: $catoneVersion
+Build type: $buildType
+CATONE Protocol: independent Go client/server; version 0.1-draft, not frozen or independently audited.
+The Android CATONE path is integrated with GoMobile, Android VpnService/TUN, and Keystore-encrypted profile import.
+Local/loopback TCP+UDP E2E passed; no real-server or device connectivity has been validated.
+Ordinary FlClash profiles still use Mihomo; CATONE import and tunneling are Android-only.
 Client build: $clientBuild
 Mihomo kernel: 1.10.0; pinned source commit: fea29264f541cba170bb8b7dda84697aa1dbcc3b.
 
-CATONE homepage and project repository: not yet published. GitHub profile: https://github.com/yy20131420
-Base project: FlClash v0.9.5. Original author/project: chen08209 / FlClash.
+CATONE homepage and project repository: not yet publicly released. Project account: https://github.com/yy20131420
+Base project: FlClash v0.9.5. Original author: chen08209; upstream project: FlClash.
 FlClash source: https://github.com/chen08209/FlClash
 Original releases: https://github.com/chen08209/FlClash/releases
-Original license: GPL-3.0. Third-party components retain their respective licenses; bundled license texts are available on this page.
+FlClash upstream license: GPL-3.0. CATONE-authored code in this derivative is also provided under GPL-3.0; the complete license and upstream copyright notices are retained in the package. Third-party components retain their respective licenses; runtime-registered texts are available on this page.
 Copyright contact: gcdwscn@gmail.com
 
 “CATONE is an independent project derived from the open-source FlClash project and is not an official FlClash version. Copyright and related rights in the original FlClash project belong to its original author and respective rights holders. This project retains the original copyright notices and license obligations.”
 
-This build only updates About-page project information and build metadata. It does not include a CATONE protocol engine and does not modify the Mihomo kernel.''',
+This is a test build; connectivity has not been validated on a physical device or real server. Mihomo kernel source is unchanged. The legal notice, disclaimer, and privacy policy are in `docs/legal/` in the source package.''',
     );
     await dialogs.showAlert(
       title: _localeText(
@@ -142,6 +154,7 @@ This build only updates About-page project information and build metadata. It do
     final appLocalizations = context.appLocalizations;
     final isLoading = ref.watch(loadingProvider(LoadingTag.checkUpdate));
     final badgeRowHeight = _GlyphBadge.rowHeightOf(context);
+    final catoneVersion = globalState.packageInfo.version;
     return Scaffold(
       isLoading: isLoading,
       title: appLocalizations.about,
@@ -216,8 +229,8 @@ This build only updates About-page project information and build metadata. It do
                 subtitle: Text(
                   _localeText(
                     context,
-                    zh: 'CATONE 开发构建 · CATONE Protocol 尚未实现 · Mihomo 1.10.0',
-                    en: 'CATONE development build · Protocol not implemented · Mihomo 1.10.0',
+                    zh: 'FlClash CATONE v$catoneVersion · Protocol 0.1-draft · Android 已接入（未真机验收）· Mihomo 1.10.0',
+                    en: 'FlClash CATONE v$catoneVersion · Protocol 0.1-draft · Android integrated (not device-validated) · Mihomo 1.10.0',
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -366,7 +379,7 @@ class _AboutHero extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            'CATONE',
+            appDisplayName,
             style: AppTextStyle.title2.of(context, emphasized: true),
           ),
           const SizedBox(height: 10),
@@ -378,8 +391,8 @@ class _AboutHero extends StatelessWidget {
               _Pill(
                 label: _localeText(
                   context,
-                  zh: 'CATONE 开发构建',
-                  en: 'CATONE development build',
+                  zh: 'FlClash CATONE 测试构建',
+                  en: 'FlClash CATONE test build',
                 ),
                 color: colorScheme.primary,
                 foregroundColor: colorScheme.onPrimary,
@@ -402,8 +415,8 @@ class _AboutHero extends StatelessWidget {
             child: Text(
               _localeText(
                 context,
-                zh: 'CATONE 是基于 FlClash v0.9.5 的独立开源衍生项目，并非 FlClash 官方版本。当前构建只更新项目资料，CATONE 自研协议尚未集成。',
-                en: 'CATONE is an independent open-source derivative based on FlClash v0.9.5, not an official FlClash version. This build updates project information only; the CATONE protocol is not integrated.',
+                zh: 'FlClash CATONE 是基于 FlClash v0.9.5 的独立开源衍生客户端，并非 FlClash 官方版本或官方背书。协议仍为 0.1-draft；Android CATONE 路径尚无真机或真实服务器连接验收。普通 FlClash 配置仍走 Mihomo。',
+                en: 'FlClash CATONE is an independent open-source derivative based on FlClash v0.9.5, not an official FlClash version or endorsed build. Protocol 0.1-draft and the Android CATONE path have not been validated on a physical device or real server. Ordinary FlClash profiles still use Mihomo.',
               ),
               textAlign: TextAlign.center,
               style: AppTextStyle.subheadline

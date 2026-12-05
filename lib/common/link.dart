@@ -16,7 +16,7 @@ String? profileUrlFromQrCodes(Iterable<String?> values) {
     if (text == null || text.isEmpty) {
       continue;
     }
-    if (text.isUrl || text.isShareLink) {
+    if (text.isUrl || text.isShareLink || isCatoneProfileLink(text)) {
       return text;
     }
     final uri = Uri.tryParse(text);
@@ -24,7 +24,7 @@ String? profileUrlFromQrCodes(Iterable<String?> values) {
       continue;
     }
     final url = _installConfigUrl(uri);
-    if (url != null && url.isUrl) {
+    if (url != null && (url.isUrl || isCatoneProfileLink(url))) {
       return url;
     }
   }
@@ -37,6 +37,13 @@ String? _installConfigUrl(Uri uri) {
   }
   final url = uri.queryParameters['url']?.trim();
   return url == null || url.isEmpty ? null : url;
+}
+
+bool isCatoneProfileLink(String value) {
+  final uri = Uri.tryParse(value);
+  return uri != null &&
+      uri.scheme == 'catone' &&
+      (uri.host == 'import' || uri.host == 'clear');
 }
 
 const _linkChannel = MethodChannel('$packageName/link');
@@ -92,12 +99,21 @@ class LinkManager {
   }
 
   void _handle(Uri uri, Function(String url) installConfigCallBack) {
+    if (isCatoneProfileLink(uri.toString())) {
+      commonPrint.log('CATONE profile link received');
+      installConfigCallBack(uri.toString());
+      return;
+    }
     if (!protocolSchemes.contains(uri.scheme)) {
       return;
     }
-    commonPrint.log('onAppLink: $uri');
     final url = _installConfigUrl(uri);
-    if (url != null) {
+    if (isCatoneProfileLink(url ?? '')) {
+      commonPrint.log('CATONE profile link received');
+    } else {
+      commonPrint.log('onAppLink: $uri');
+    }
+    if (url != null && (url.isUrl || isCatoneProfileLink(url))) {
       installConfigCallBack(url);
     }
   }

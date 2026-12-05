@@ -7,6 +7,7 @@ import com.follow.clash.common.Components
 import com.follow.clash.common.GlobalState
 import com.follow.clash.core.Core
 import com.follow.clash.models.SharedState
+import com.follow.clash.service.CatoneConfigStore
 import com.follow.clash.service.NetworkObserver
 import com.google.gson.Gson
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -61,6 +62,7 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             "shutdown" -> shutdown(result)
             "getRunTime" -> getRunTime(result)
             "syncState" -> syncState(call, result)
+            "importCatoneProfile" -> importCatoneProfile(call, result)
             "start" -> start(call, result)
             "stop" -> stop(call, result)
             else -> result.notImplemented()
@@ -118,6 +120,17 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             ServiceState.syncSharedState(state)
             result.success("")
         }
+    }
+
+    private fun importCatoneProfile(call: MethodCall, result: MethodChannel.Result) {
+        val link = call.arguments as? String
+        if (link == null) {
+            result.error("INVALID_ARGUMENT", "CATONE profile link must be a string", null)
+            return
+        }
+        runCatching { CatoneConfigStore.importLink(GlobalState.application, link) }
+            .onSuccess { result.success(true) }
+            .onFailure { error -> result.error("INVALID_CATONE_PROFILE", error.message, null) }
     }
 
     private fun start(call: MethodCall, result: MethodChannel.Result) {

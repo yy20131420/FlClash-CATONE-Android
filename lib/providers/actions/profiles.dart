@@ -372,6 +372,20 @@ class ProfilesAction extends _$ProfilesAction {
     String? label,
     String ageSecretKey = '',
   }) async {
+    if (isCatoneProfileLink(link)) {
+      final nativeService = service;
+      if (nativeService == null) {
+        throw const MessageException(
+          'CATONE VPN profiles are supported on Android only',
+        );
+      }
+      await globalState.loadingRun(
+        tag: LoadingTag.profiles,
+        () => nativeService.importCatoneProfile(link),
+        title: currentAppLocalizations.addProfile,
+      );
+      return;
+    }
     _showProfiles();
     final profile = await globalState.loadingRun(
       tag: LoadingTag.profiles,

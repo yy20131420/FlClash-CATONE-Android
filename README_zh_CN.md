@@ -6,7 +6,7 @@
 
 基于 ClashMeta 的多平台代理客户端，简单易用，开源无广告。
 
-[English](README.md) · **简体中文**
+[CATONE 项目说明](CATONE-README.md) · [CATONE English](README.en.md) · **保留的 FlClash 上游中文原文**
 
 [![Release](https://img.shields.io/github/v/release/chen08209/FlClash?style=flat-square&label=release)](https://github.com/chen08209/FlClash/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/chen08209/FlClash/total?style=flat-square&logo=github)](https://github.com/chen08209/FlClash/releases)
@@ -16,6 +16,8 @@
 [官网](https://chen08209.github.io/FlClash/zh) · [下载](#下载) · [更新日志](CHANGELOG.md) · [从源码构建](#从源码构建)
 
 </div>
+
+> **上游原文说明：** 本文保留 FlClash v0.9.5 上游简体中文 README，用于保留原作者文档与来源；其中 FlClash 官网、GitHub Releases 与下载指引只适用于 FlClash 上游，不是 CATONE 下载入口。当前衍生项目为 **FlClash CATONE v0.9.6**，并非 FlClash 官方版本，也不代表原作者背书。CATONE 的功能、测试边界及交付文件见 [CATONE-README.md](CATONE-README.md)。
 
 <p align="center">
   <picture>

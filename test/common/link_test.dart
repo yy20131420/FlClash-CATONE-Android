@@ -50,6 +50,26 @@ void main() {
     expect(received, isEmpty);
   });
 
+  test('a direct CATONE profile link is delivered', () async {
+    await listen();
+
+    const link = 'catone://import/eyJ2ZXJzaW9uIjoxfQ';
+    await emit(link);
+
+    expect(received, [link]);
+  });
+
+  test('an install-config link can wrap a CATONE profile link', () async {
+    await listen();
+
+    const link = 'catone://import/eyJ2ZXJzaW9uIjoxfQ';
+    await emit(
+      'flclash://install-config?url=${Uri.encodeQueryComponent(link)}',
+    );
+
+    expect(received, [link]);
+  });
+
   test('an install-config link with a blank url is ignored', () async {
     await listen();
 
@@ -178,6 +198,11 @@ void main() {
         ]),
         'vmess://eyJhZGQiOiIxLjIuMy40In0=',
       );
+    });
+
+    test('accepts a CATONE profile link', () {
+      const link = 'catone://import/eyJ2ZXJzaW9uIjoxfQ';
+      expect(profileUrlFromQrCodes([link]), link);
     });
 
     test('returns the first code that carries a profile url', () {
