@@ -273,6 +273,21 @@ void main() {
       );
     }
     expect(find.text('Telegram'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('FlClash CATONE Android client repository'),
+      400,
+      scrollable: scrollables.first,
+    );
+    expect(
+      find.text('github.com/yy20131420/FlClash-CATONE-Android'),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.text('CATONE Protocol repository'),
+      400,
+      scrollable: scrollables.first,
+    );
+    expect(find.text('github.com/yy20131420/CATONE-Protocol'), findsOneWidget);
     expect(tester.takeException(), null);
   });
 
@@ -320,6 +335,12 @@ void main() {
         find.textContaining('is not an official FlClash version'),
         findsOneWidget,
       );
+      expect(
+        find.textContaining(
+          'Release status: Unofficial test build; not a stable or official release.',
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('CATONE version: 0.0.0'), findsOneWidget);
       expect(
         find.textContaining(
@@ -328,9 +349,19 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.byWidgetPredicate(
-          (widget) => widget is Text && widget.data == 'GPL-3.0',
+        find.textContaining(
+          'CATONE Android client repository: https://github.com/yy20131420/FlClash-CATONE-Android',
         ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          'CATONE Protocol repository: https://github.com/yy20131420/CATONE-Protocol',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('FlClash upstream license: GPL-3.0.'),
         findsOneWidget,
       );
       expect(tester.takeException(), null);

@@ -75,6 +75,7 @@ class AboutView extends ConsumerWidget {
           '''客户端名称：FlClash CATONE
 CATONE 版本：$catoneVersion
 构建类型：$buildType
+发布状态：非正式测试版（不是稳定版或正式发行版）
 CATONE Protocol：独立 Go 客户端/服务端；协议版本：0.1-draft，尚未冻结或独立审计。
 Android CATONE 路径已接入 GoMobile、Android VpnService/TUN 与 Keystore 加密配置导入。
 本机/loopback TCP+UDP E2E 已通过；尚无真实服务器或设备连接验收。
@@ -82,7 +83,9 @@ Android CATONE 路径已接入 GoMobile、Android VpnService/TUN 与 Keystore �
 客户端构建版本：$clientBuild
 Mihomo 内核版本：1.10.0；锁定源码提交：fea29264f541cba170bb8b7dda84697aa1dbcc3b。
 
-CATONE 项目主页与项目仓库：尚未公开发布。项目账号主页：https://github.com/yy20131420
+CATONE Android 客户端仓库：https://github.com/yy20131420/FlClash-CATONE-Android
+CATONE Protocol 协议仓库：https://github.com/yy20131420/CATONE-Protocol
+项目所有者主页：https://github.com/yy20131420
 基础项目：FlClash v0.9.5。原作者：chen08209；原项目：FlClash。
 FlClash 原项目：https://github.com/chen08209/FlClash
 原项目 Releases：https://github.com/chen08209/FlClash/releases
@@ -96,6 +99,7 @@ FlClash 原项目许可证：GPL-3.0。CATONE 自有代码在本衍生版本中�
           '''Client name: FlClash CATONE
 CATONE version: $catoneVersion
 Build type: $buildType
+Release status: Unofficial test build; not a stable or official release.
 CATONE Protocol: independent Go client/server; version 0.1-draft, not frozen or independently audited.
 The Android CATONE path is integrated with GoMobile, Android VpnService/TUN, and Keystore-encrypted profile import.
 Local/loopback TCP+UDP E2E passed; no real-server or device connectivity has been validated.
@@ -103,7 +107,9 @@ Ordinary FlClash profiles still use Mihomo; CATONE import and tunneling are Andr
 Client build: $clientBuild
 Mihomo kernel: 1.10.0; pinned source commit: fea29264f541cba170bb8b7dda84697aa1dbcc3b.
 
-CATONE homepage and project repository: not yet publicly released. Project account: https://github.com/yy20131420
+CATONE Android client repository: https://github.com/yy20131420/FlClash-CATONE-Android
+CATONE Protocol repository: https://github.com/yy20131420/CATONE-Protocol
+Project owner: https://github.com/yy20131420
 Base project: FlClash v0.9.5. Original author: chen08209; upstream project: FlClash.
 FlClash source: https://github.com/chen08209/FlClash
 Original releases: https://github.com/chen08209/FlClash/releases
@@ -112,7 +118,7 @@ Copyright contact: gcdwscn@gmail.com
 
 “CATONE is an independent project derived from the open-source FlClash project and is not an official FlClash version. Copyright and related rights in the original FlClash project belong to its original author and respective rights holders. This project retains the original copyright notices and license obligations.”
 
-This is a test build; connectivity has not been validated on a physical device or real server. Mihomo kernel source is unchanged. The legal notice, disclaimer, and privacy policy are in `docs/legal/` in the source package.''',
+This is an unofficial test build, not a stable or official release; connectivity has not been validated on a physical device or real server. Mihomo kernel source is unchanged. The legal notice, disclaimer, and privacy policy are in `docs/legal/` in the source package.''',
     );
     await dialogs.showAlert(
       title: _localeText(
@@ -273,6 +279,26 @@ This is a test build; connectivity has not been validated on a physical device o
                 glyph: AppGlyphs.code,
                 title: _localeText(
                   context,
+                  zh: 'FlClash CATONE Android 客户端仓库',
+                  en: 'FlClash CATONE Android client repository',
+                ),
+                url: 'https://github.com/yy20131420/FlClash-CATONE-Android',
+                label: 'github.com/yy20131420/FlClash-CATONE-Android',
+              ),
+              _buildLinkItem(
+                glyph: AppGlyphs.code,
+                title: _localeText(
+                  context,
+                  zh: 'CATONE Protocol 协议仓库',
+                  en: 'CATONE Protocol repository',
+                ),
+                url: 'https://github.com/yy20131420/CATONE-Protocol',
+                label: 'github.com/yy20131420/CATONE-Protocol',
+              ),
+              _buildLinkItem(
+                glyph: AppGlyphs.code,
+                title: _localeText(
+                  context,
                   zh: 'FlClash 原项目',
                   en: 'FlClash upstream project',
                 ),
@@ -391,8 +417,8 @@ class _AboutHero extends StatelessWidget {
               _Pill(
                 label: _localeText(
                   context,
-                  zh: 'FlClash CATONE 测试构建',
-                  en: 'FlClash CATONE test build',
+                  zh: 'FlClash CATONE 非正式测试版',
+                  en: 'FlClash CATONE unofficial test build',
                 ),
                 color: colorScheme.primary,
                 foregroundColor: colorScheme.onPrimary,

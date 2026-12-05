@@ -12,6 +12,9 @@
 | `golang.org/x/net` | `v0.56.0` | BSD-3-Clause | [`文本`](third_party/licenses/x-net-v0.56.0-LICENSE-BSD-3-Clause.txt) · [上游](https://go.googlesource.com/net/+/v0.56.0) |
 | `gopkg.in/yaml.v3` | `v3.0.1` | MIT 与 Apache-2.0 | [`LICENSE`](third_party/licenses/yaml.v3-v3.0.1-LICENSE.txt)、[`NOTICE`](third_party/licenses/yaml.v3-v3.0.1-NOTICE.txt) · [上游](https://github.com/go-yaml/yaml/tree/v3.0.1) |
 
-## 范围
+## 项目仓库
 
-本表不是法律意见；升级依赖、增加平台文件或 vendor 依赖时须重新清点。CATONE 自有代码的许可证状态见 [`LICENSE-STATUS.md`](LICENSE-STATUS.md)，即根 GPL-3.0；项目尚未公开发布。
+- [FlClash CATONE Android 客户端](https://github.com/yy20131420/FlClash-CATONE-Android)
+- [CATONE Protocol](https://github.com/yy20131420/CATONE-Protocol)
+
+本表不是法律意见；升级依赖、增加平台文件或 vendor 依赖时须重新清点。CATONE 自有代码的许可证状态见 [`LICENSE-STATUS.md`](LICENSE-STATUS.md)，即根 GPL-3.0。
