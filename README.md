@@ -48,3 +48,5 @@ Status: Go tests/race/vet and `go mod verify` passed; `flutter analyze` clean; A
 ## Security and license
 
 Report vulnerabilities via GitHub's private vulnerability reporting; see `SECURITY.md`. License: GPL-3.0 (`LICENSE`, `LICENSE-STATUS.md`); third-party notices in `THIRD_PARTY_NOTICES.md`.
+
+Copyright and infringement notices: gcdwscn@gmail.com
