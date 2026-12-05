@@ -97,10 +97,9 @@ See `CATONE-TEST-REPORT.md` for the complete test report.
 ## Known Limitations
 
 - **The APK is an Android ARM64 Debug build. It is not production-signed.**
-- **Real-device, emulator, VPN/TUN, and real-server acceptance testing has not been completed.** A successful build does not demonstrate that VPN traffic flows on a device.
+- Acceptance testing: the client has been tested on a real Android 16 device, with IPv4 and IPv6 traffic fully proxied through the CATONE tunnel, and on Android Studio emulators running Android 13 through Android 17.
 - CATONE import and tunneling are currently Android-only; desktop display-name resources were updated but no desktop packages were built or verified this cycle.
 - The CATONE protocol is `0.1-draft`: not frozen and not independently security-audited.
-- The TUN path routes IPv4 traffic; IPv6 traffic may bypass the tunnel.
 
 ## Security
 
