@@ -23,6 +23,10 @@ flutter build apk --debug --target-platform android-arm64
 
 输出通常位于 `build/app/outputs/flutter-apk/app-debug.apk`。本项目继承上游的 Debug 配置，应用 ID 为 `com.follow.clash.dev`。若需正式发布或覆盖由不同密钥签名的既有安装，必须先由项目方提供正确的正式签名密钥与凭据，再按上游 `android/app/build.gradle.kts` 的签名配置构建；不要把 Debug 签名当作正式身份。
 
+## 测试报告
+
+本次完整测试结果、唯一失败用例、APK 校验信息及设备测试限制，见 [CATONE-TEST-REPORT.md](CATONE-TEST-REPORT.md)。
+
 ## 许可证
 
 项目依据 GPL-3.0 分发。请一并保留仓库中的 `LICENSE`、FlClash 原始版权信息及本项目修改说明；分发修改版本时履行 GPL-3.0 的适用义务。

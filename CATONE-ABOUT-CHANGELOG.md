@@ -11,9 +11,17 @@
 
 ## 版本与签名
 
-应用源版本仍以 FlClash `0.9.5` 为基线；本次构建号更新为 `2026120501`。当前干净官方源码没有 CATONE 正式发布签名密钥，本次可交付 APK 若构建成功，将采用 Android 测试签名，并且只作为可安装测试构建，不代表正式发行或可覆盖安装旧签名版本。旧目录中的 APK 和测试密钥未复用。
+应用源版本仍以 FlClash `0.9.5` 为基线；本次构建号更新为 `2026120501`。当前干净官方源码没有 CATONE 正式发布签名密钥，本次 APK 已成功构建并使用 Android Debug 测试签名，只作为可安装测试构建，不代表正式发行或可覆盖安装旧签名版本。旧目录中的 APK 和测试密钥未复用。
 
 正式发布或覆盖升级需要项目方提供并确认正式签名密钥及相关凭据。未经授权不会发布到公开仓库。
+
+## 测试与构建结果
+
+- `flutter pub get` 成功；`flutter analyze --no-pub` 无问题；About 定向 widget 测试 24 项通过。
+- 完整 `flutter test --no-pub --reporter expanded`：5,469 项通过、9 项跳过、1 项失败。唯一失败为未修改的 `test/plugins/code_forge/caret_scroll_test.dart` 第 139 行：期望 `maxScrollExtent >= 1257.6`，实际为 `0.0`；隔离重跑同一用例后仍复现。该测试不属于本次 About 页改动范围。
+- `test/widgets/connections_view_test.dart` 的关闭连接用例记录了 `closed already` 异常日志，但完整测试汇总未将它列为失败项；唯一失败项仍是上述 caret-scroll 测试。
+- Android ARM64 Debug APK 已构建，包名 `com.follow.clash.dev`、版本名 `0.9.5`、构建号 `2026120501`，大小约 125 MB。`apksigner verify` 校验通过，证书主题为 `CN=Android Debug`；SHA-256：`174f68ff80f56e6f3cee94153d8152c85fef0d2430fd77f4b8758f69f4a15f88`。
+- `adb devices -l` 未发现连接设备，因此没有实际设备安装或启动测试；APK 仅完成构建、包信息与签名验证。
 
 ## 许可证
 
