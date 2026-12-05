@@ -254,6 +254,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(AboutView), findsOneWidget);
+    expect(find.text('CATONE'), findsOneWidget);
     expect(find.text('Telegram'), findsOneWidget);
     final hero = find.byWidgetPredicate(
       (widget) => widget.runtimeType.toString() == '_AboutHero',
@@ -272,6 +273,42 @@ void main() {
       }
     }
     expect(tester.takeException(), null);
+  });
+
+  testWidgets('CATONE credits state protocol and upstream relationship', (
+    tester,
+  ) async {
+    final container = _containerFor(tester);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const TestApp(child: AboutView()),
+      ),
+    );
+    await tester.pump();
+
+    final credits = find.text('Version, protocol and open-source credits');
+    await tester.scrollUntilVisible(
+      credits,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(credits);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('CATONE Protocol: not implemented'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('is not an official FlClash version'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), null);
+
+    await tester.tap(find.text(currentAppLocalizations.confirm));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('about view sets updates between the hero and more', (
